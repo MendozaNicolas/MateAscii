@@ -13,6 +13,8 @@ int main (int argc, char *argv[]) {
   }
   
   game.run();
-  
+ 
+  endwin();
+
   return 0;
 }

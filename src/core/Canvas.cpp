@@ -3,15 +3,15 @@
 Canvas::Canvas() : width(0), height(0), window(nullptr) {}
 
 Canvas::~Canvas() {
-  if (window) {
+  if (window && window != stdscr) {
     delwin(window);
   }
+  endwin(); 
 }
 
 bool Canvas::init() {
-  window = initscr();
-  if (!window) {
-    return false;
+  if (initscr() == NULL) {
+        return false;
   }
 
   cbreak();
@@ -41,6 +41,14 @@ void Canvas::drawChar(int y, int x, char ch) {
 void Canvas::drawString(int y, int x, const std::string& text) {
   if (isInBounds(y, x)) {
     mvprintw(y, x, "%s", text.c_str());
+  }
+}
+
+void Canvas::drawString(int y, int x, const std::string& text, int colorPair) {
+   if (isInBounds(y, x)) {
+    setColor(colorPair);
+    mvprintw(y, x, "%s", text.c_str());
+    resetColor();
   }
 }
 
@@ -88,9 +96,26 @@ void Canvas::enableColors() {
         init_pair(3, COLOR_RED, COLOR_BLACK);
         init_pair(4, COLOR_YELLOW, COLOR_BLACK);
         init_pair(5, COLOR_BLUE, COLOR_BLACK);
-    }
+      colorsEnabled = true;
+    } else {
+      colorsEnabled = false;
+  }
 }
 
 void Canvas::setColor(int colorPair) {
+  if (colorsEnabled) {
     attron(COLOR_PAIR(colorPair));
+  }
 }
+
+void Canvas::resetColor() {
+    if (colorsEnabled) {
+        attroff(COLOR_PAIR(1));
+        attroff(COLOR_PAIR(2));
+        attroff(COLOR_PAIR(3));
+        attroff(COLOR_PAIR(4));
+        attroff(COLOR_PAIR(5));
+    }
+}
+
+

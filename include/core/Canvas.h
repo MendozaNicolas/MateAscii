@@ -9,6 +9,7 @@ private:
   int width;
   int height;
   WINDOW* window;
+  bool colorsEnabled;
 
 public:
   Canvas();
@@ -21,6 +22,7 @@ public:
   // Metodos de dibujo
   void drawChar(int y, int x, char ch);
   void drawString(int y, int x, const std::string& text);
+  void drawString(int y, int x, const std::string& text, int colorPair);
   void drawBox(int y, int x, int height, int width);
   void drawHorizontalLine(int y, int x, int length, char ch = '-');
   void drawVerticalLine(int y, int x, int length, char ch = '|');
@@ -37,6 +39,7 @@ public:
   // Colores (opcional)
   void enableColors();
   void setColor(int colorPair);
+  void resetColor();
 };
 
 #endif

@@ -42,7 +42,7 @@ public:
   virtual char getSprite() const { return sprite; }
   virtual void render();
 
-  virtual void update();
+  virtual void update(float deltaTime);
 };
 
 #endif

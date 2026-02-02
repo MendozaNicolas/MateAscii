@@ -65,6 +65,6 @@ void Entity::render() {
 
 }
 
-void Entity::update() {
+void Entity::update(float deltaTime) {
 
 }
