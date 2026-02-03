@@ -9,6 +9,8 @@ bool GameScene::init() {
   isActive = true; 
   isPaused = false;
 
+  shouldChangeScene = false;
+
   player = std::make_unique<Player>();
 
   player->spawn(10, 10);
@@ -58,7 +60,12 @@ void GameScene::handleInput() {
   nodelay(stdscr, TRUE);
   int ch = getch();
 
-  switch(ch) { 
+  switch(ch) {
+    case 'p':
+    case 'P':
+      shouldChangeScene = true;
+      nextSceneType = SceneType::MENU;
+      break;
     case KEY_UP:
     case 'w':
     case 'W':
