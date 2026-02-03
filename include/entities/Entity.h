@@ -2,6 +2,7 @@
 #define ENTITY_H
 
 #include <string>
+#include "Collider.h"
 
 class Entity {
 protected:
@@ -14,6 +15,8 @@ protected:
 
   char sprite;
   bool isAlive;
+
+  Collider collider;
 
   void die();
 public:
@@ -41,8 +44,13 @@ public:
 
   virtual char getSprite() const { return sprite; }
   virtual void render();
-
   virtual void update(float deltaTime);
+
+  Collider& getCollider() { return collider; }
+  const Collider& getCollider() const { return collider; }
+  bool collidesWith(const Entity& other) const;
+  bool collidesWithPoint(int x, int y) const;
+
 };
 
 #endif
