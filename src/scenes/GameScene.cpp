@@ -1,4 +1,5 @@
 #include "GameScene.h"
+#include "Canvas.h"
 
 GameScene::GameScene() {}
 
@@ -11,17 +12,18 @@ bool GameScene::init() {
 
   shouldChangeScene = false;
 
-  player = std::make_unique<Player>();
-
-  player->spawn(10, 10);
+  world = std::make_unique<World>(80, 24);
+  world->init();
+  world->spawnPlayer(10, 10);
+ 
 
   return true;
 }
 
 void GameScene::update(float deltaTime) {
-  if (!player) return;
+  if (!world) return;
 
-  player->update(deltaTime);
+  world->update(deltaTime);
 
   // int x = player->getX();
   // int y = player->getY();
@@ -34,64 +36,96 @@ void GameScene::update(float deltaTime) {
 }
 
 void GameScene::render(Canvas& canvas) {
+  int currentWidth = canvas.getWidth();
+  int currentHeight = canvas.getHeight();
+    
+  // if (lastCanvasWidth == 0 || lastCanvasHeight == 0) {
+  //     lastCanvasWidth = currentWidth;
+  //     lastCanvasHeight = currentHeight;
+  //
+  //     // Ajustar tamaño del mundo
+  //     world = std::make_unique<World>(currentWidth, currentHeight);
+  //     world->init();
+  //     world->spawnPlayer(currentWidth / 2, currentHeight / 2);
+  // }
+
   canvas.clear();
 
   // Dibuja el marco
   canvas.drawBox(0, 0, canvas.getHeight(), canvas.getWidth());
   // Título
   canvas.drawString(0, 2, " Mate ASCII ");
-  
-  if (player && player->getIsAlive()) {
-    canvas.drawEntity(player->getY(), player->getX(), player->getSprite());
+
+  world->render(canvas);
+
+  if (world->getPlayer()) {
+    std::string healthStr = "HP: " + std::to_string((int)world->getPlayer()->getHealth());
+    canvas.drawString(canvas.getHeight() - 1, 2, healthStr);
+
+    std::string posStr = "Pos: " + std::to_string(world->getPlayer()->getX()) + 
+                        "," + std::to_string(world->getPlayer()->getY());
+    canvas.drawString(canvas.getHeight() - 1, 15, posStr);  
   }
-
-  // HUD - Info del jugador
-  std::string healthStr = "HP: " + std::to_string((int)player->getHealth());
-  std::string levelStr = "Lvl: " + std::to_string(player->getLevel());
-  
-  canvas.drawString(canvas.getHeight() - 1, 2, healthStr);
-  canvas.drawString(canvas.getHeight() - 1, 12, levelStr);
-
-
+ 
   canvas.refresh();
 }
 
 void GameScene::handleInput() {
-  nodelay(stdscr, TRUE);
-  int ch = getch();
-
-  switch(ch) {
-    case 'p':
-    case 'P':
+  timeout(0);
+  int ch;
+  while ((ch = getch()) != ERR) {
+    if (ch == 27) { // 27 = ESC
       shouldChangeScene = true;
       nextSceneType = SceneType::MENU;
-      break;
-    case KEY_UP:
-    case 'w':
-    case 'W':
-      player->moveUp();
-      break;
-    case 's':
-    case 'S':
-      player->moveDown();
-      break;
-    case 'a':
-    case 'A':
-      player->moveLeft();
-      break;
-    case 'd':
-    case 'D':
-      player->moveRight();
-      break;
+    }
+    handlePlayerMovement(ch); 
+  }
+}
+
+void GameScene::handlePlayerMovement(int ch) {
+  int dx = 0, dy = 0;
+    
+  switch(ch) {
+      case KEY_UP:
+      case 'w':
+      case 'W':
+          dy = -1;
+          break;
+      case KEY_DOWN:
+      case 's':
+      case 'S':
+          dy = 1;
+          break;
+      case KEY_LEFT:
+      case 'a':
+      case 'A':
+          dx = -1;
+          break;
+      case KEY_RIGHT:
+      case 'd':
+      case 'D':
+          dx = 1;
+          break;
+      default:
+          return;  // No hay movimiento
+    }
+    
+  // El World maneja la colisión automáticamente
+  if (world->movePlayer(dx, dy)) {
+      // Movimiento exitoso
+  } else {
+      // Movimiento bloqueado por colisión
+      // Aquí podrías reproducir sonido de "bonk" o similar
   }
 }
 
 void GameScene::cleanup() {
-  player.reset();
+  world.reset();
 }
 
 void GameScene::onEnter() {
-
+  shouldChangeScene = false;
+  shouldQuit = false;
 }
 
 void GameScene::onExit() {

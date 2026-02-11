@@ -22,7 +22,7 @@ public:
   Collider();
   Collider(ColliderType type, int w = 1, int h = 1);
 
-  ColliderType getType const { return type; }
+  ColliderType getType() const { return type; }
   int getWidth() const { return width; }
   int getHeight() const { return height; }
   int getOffsetX() const { return offsetX; }

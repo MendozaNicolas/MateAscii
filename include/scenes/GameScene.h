@@ -2,25 +2,29 @@
 #define GAMESCENE_H
 
 #include "Scene.h"
-#include "Canvas.h"
-#include "Player.h"
+#include "World.h"
 #include <memory>
 
 class GameScene : public Scene {
 private:
-  std::unique_ptr<Player> player;
+  std::unique_ptr<World> world;
 
-  void cleanup();
+  int lastCanvasWidth;
+  int lastCanvasHeight;
+
+  void handlePlayerMovement(int ch);
+
 
 public:
   GameScene();
   ~GameScene();
-  bool init();
-  void update(float deltaTime);
-  void render(Canvas& canvas);
-  void handleInput();
 
-  void onEnter();
-  void onExit();
+  bool init() override;
+  void update(float deltaTime) override;
+  void render(Canvas& canvas) override;
+  void handleInput() override;
+  void cleanup() override; 
+  void onEnter() override;
+  void onExit() override;
 };
 #endif

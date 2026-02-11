@@ -8,6 +8,9 @@ Player::Player() : Entity() {
   speed = 1;
   experience = 0;
   level = 1;
+
+  collider.setIsSolid(true);
+  collider.setIsTrigger(false);
 }
 
 Player::~Player() {

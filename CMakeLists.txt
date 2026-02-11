@@ -10,6 +10,7 @@ include_directories(
   ${PROJECT_SOURCE_DIR}/include/entities
   ${PROJECT_SOURCE_DIR}/include/scenes
   ${PROJECT_SOURCE_DIR}/include/components
+  ${PROJECT_SOURCE_DIR}/include/systems
 )
 
 file(GLOB_RECURSE SOURCES "src/*.cpp")
